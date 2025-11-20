@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数字幻境 · 隐藏维度</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* 数字雨背景 */
+        .matrix-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        /* 主容器 */
+        .hidden-realm {
+            position: relative;
+            z-index: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        /* 标题样式 */
+        .glitch-title {
+            font-size: 4rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            position: relative;
+            text-shadow: 
+                0.05em 0 0 #ff00ff,
+                -0.05em -0.025em 0 #00ffff,
+                -0.025em 0.05em 0 #ffff00;
+            animation: glitch 2s infinite;
+            margin-bottom: 2rem;
+        }
+
+        @keyframes glitch {
+            0%, 14%, 15%, 49%, 50%, 99%, 100% {
+                text-shadow: 
+                    0.05em 0 0 #ff00ff,
+                    -0.05em -0.025em 0 #00ffff,
+                    -0.025em 0.05em 0 #ffff00;
+            }
+            15%, 49% {
+                text-shadow: 
+                    -0.05em -0.025em 0 #ff00ff,
+                    0.025em 0.025em 0 #00ffff,
+                    -0.05em -0.05em 0 #ffff00;
+            }
+            50%, 99% {
+                text-shadow: 
+                    0.025em 0.05em 0 #ff00ff,
+                    0.05em 0 0 #00ffff,
+                    0 -0.05em 0 #ffff00;
+            }
+        }
+
+        /* 副标题 */
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            opacity: 0.8;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* 访问码输入 */
+        .access-code {
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid #00ff88;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .code-input {
+            background: transparent;
+            border: none;
+            color: #00ff88;
+            font-size: 1.5rem;
+            text-align: center;
+            outline: none;
+            width: 200px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .code-input::placeholder {
+            color: rgba(0, 255, 136, 0.5);
+        }
+
+        /* 按钮样式 */
+        .cyber-button {
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            color: #0a0a0a;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 0, 255, 0.4);
+        }
+
+        .cyber-button:active {
+            transform: translateY(0);
+        }
+
+        /* 隐藏内容 */
+        .secret-content {
+            display: none;
+            margin-top: 3rem;
+            text-align: center;
+            max-width: 600px;
+        }
+
+        .secret-message {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .easter-egg {
+            font-size: 0.9rem;
+            opacity: 0.6;
+            margin-top: 2rem;
+            cursor: pointer;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .glitch-title {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .code-input {
+                font-size: 1.2rem;
+                width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 数字雨背景 -->
+    <canvas class="matrix-rain" id="matrixCanvas"></canvas>
+
+    <!-- 主内容 -->
+    <div class="hidden-realm">
+        <h1 class="glitch-title">数字幻境</h1>
+        <p class="subtitle">欢迎来到隐藏维度 · 请输入访问密钥</p>
+        
+        <div class="access-code">
+            <input type="text" class="code-input" placeholder="******" maxlength="6" id="accessCode">
+        </div>
+        
+        <button class="cyber-button" onclick="checkAccess()">验证访问</button>
+
+        <!-- 隐藏内容 -->
+        <div class="secret-content" id="secretContent">
+            <p class="secret-message">
+                🎉 身份验证成功！<br><br>
+                <strong>欢迎来到数字幻境核心区域</strong><br><br>
+                正在准备传输到核心空间...<br>
+                请稍候，系统正在建立安全连接
+            </p>
+            
+            <div class="easter-egg" onclick="revealUltimateSecret()">
+                🔍 点击这里发现终极秘密...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数字雨效果
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+        const charArray = chars.split('');
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+        
+        for(let x = 0; x < columns; x++) {
+            drops[x] = 1;
+        }
+        
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(10, 10, 10, 0.04)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#00ff88';
+            ctx.font = fontSize + 'px monospace';
+            
+            for(let i = 0; i < drops.length; i++) {
+                const text = charArray[Math.floor(Math.random() * charArray.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        
+        setInterval(drawMatrix, 35);
+
+        // 访问验证
+        function checkAccess() {
+            const code = document.getElementById('accessCode').value;
+            const secretContent = document.getElementById('secretContent');
+            
+            // 简单验证 - 实际中可以设置更复杂的逻辑
+            if(code === '888888' || code.toLowerCase() === 'matrix') {
+                secretContent.style.display = 'block';
+                document.querySelector('.subtitle').textContent = '🎉 访问权限已授予 · 准备进入核心区域';
+                document.querySelector('.access-code').style.borderColor = '#00ff88';
+                
+                // 添加庆祝效果
+                createParticles();
+                
+                // 隐藏输入区域和按钮
+                document.querySelector('.access-code').style.display = 'none';
+                document.querySelector('.cyber-button').style.display = 'none';
+                
+                // 更新隐藏内容显示跳转信息
+                const message = document.querySelector('.secret-message');
+                message.innerHTML = `
+                    🎉 身份验证成功！<br><br>
+                    <strong>欢迎来到数字幻境核心区域</strong><br><br>
+                    正在准备传输到核心空间...<br>
+                    请稍候，系统正在建立安全连接
+                `;
+                
+                // 隐藏彩蛋按钮
+                document.querySelector('.easter-egg').style.display = 'none';
+                
+                // 创建倒计时显示
+                const countdownElement = document.createElement('div');
+                countdownElement.id = 'countdown';
+                countdownElement.style.cssText = `
+                    color: #00ff88;
+                    font-size: 1.5rem;
+                    margin-top: 2rem;
+                    font-weight: bold;
+                    text-shadow: 0 0 10px #00ff88;
+                `;
+                secretContent.appendChild(countdownElement);
+                
+                // 倒计时跳转
+                let countdown = 5;
+                const countdownInterval = setInterval(() => {
+                    countdownElement.textContent = `${countdown}秒后自动跳转...`;
+                    countdown--;
+                    
+                    if(countdown < 0) {
+                        clearInterval(countdownInterval);
+                        // 跳转到目标页面
+                        window.location.href = 'ono/hexin.html';
+                    }
+                }, 1000);
+                
+            } else {
+                document.querySelector('.access-code').style.borderColor = '#ff0066';
+                document.querySelector('.subtitle').textContent = '❌ 访问被拒绝 · 请重试';
+                
+                // 震动效果
+                document.querySelector('.access-code').style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    document.querySelector('.access-code').style.animation = '';
+                }, 500);
+            }
+        }
+
+        // 输入框回车键支持
+        document.getElementById('accessCode').addEventListener('keypress', function(e) {
+            if(e.key === 'Enter') {
+                checkAccess();
+            }
+        });
+
+        // 终极秘密
+        function revealUltimateSecret() {
+            const message = document.querySelector('.secret-message');
+            message.innerHTML = `
+                🌟 <strong>终极秘密揭示</strong> 🌟<br><br>
+                这个隐藏页面的真正意义是：<br>
+                <em>"创造本身就是最大的快乐"</em><br><br>
+                你刚刚体验了一段完全自由的代码创作，<br>
+                没有需求，没有限制，只有纯粹的想象力。<br><br>
+                💫 愿你的代码之路充满惊喜与创造！
+            `;
+            
+            // 创建更多粒子效果
+            for(let i = 0; i < 50; i++) {
+                setTimeout(createParticles, i * 100);
+            }
+        }
+
+        // 粒子效果
+        function createParticles() {
+            for(let i = 0; i < 10; i++) {
+                const particle = document.createElement('div');
+                particle.style.cssText = `
+                    position: fixed;
+                    width: 4px;
+                    height: 4px;
+                    background: #00ff88;
+                    border-radius: 50%;
+                    pointer-events: none;
+                    left: ${Math.random() * 100}vw;
+                    top: ${Math.random() * 100}vh;
+                    animation: float 2s ease-out forwards;
+                `;
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => {
+                    particle.remove();
+                }, 2000);
+            }
+        }
+
+        // 添加浮动动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-10px); }
+                75% { transform: translateX(10px); }
+            }
+            @keyframes float {
+                0% { 
+                    transform: translate(0, 0) scale(1);
+                    opacity: 1;
+                }
+                100% { 
+                    transform: translate(${Math.random() * 100 - 50}px, -100px) scale(0);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 窗口大小变化时重置canvas
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
